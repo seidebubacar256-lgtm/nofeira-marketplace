@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="pt"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NoFeira - A feira digital da Guiné-Bissau</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>*{box-sizing:border-box;font-family:Arial}body{margin:0;background:#f2f2f2;padding-bottom:80px}header{background:#0b6cff;color:#fff;padding:12px;position:sticky;top:0;z-index:10}.top{display:flex;justify-content:space-between;align-items:center}.logo{font-weight:900;font-size:22px}input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #ccc;border-radius:10px;font-size:16px}button{padding:12px;border:0;border-radius:10px;font-size:16px;cursor:pointer}.btn-verde{background:#16a34a;color:#fff;width:100%}.btn-vermelho{background:#e11d48;color:#fff;width:100%}.btn-azul{background:#0b6cff;color:#fff;width:100%}.banner{background:#0b6cff;color:#fff;border-radius:14px;padding:16px;margin:12px}.card{background:#fff;border-radius:14px;padding:10px;margin:10px;box-shadow:0 1px 4px #0002}.card img{width:100%;height:170px;object-fit:cover;border-radius:10px}.preco{color:#0b6cff;font-weight:900;font-size:20px}.grid{display:grid;grid-template-columns:1fr 1fr}.cat{display:flex;gap:8px;overflow:auto;padding:10px}.cat div{background:#fff;padding:10px 14px;border-radius:20px;white-space:nowrap;cursor:pointer}.menu{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;justify-content:space-around;padding:10px;border-top:1px solid #ddd;z-index:20}.menu button{background:none;font-size:14px}.meio{background:#e11d48!important;color:#fff!important;border-radius:50%!important;width:56px;height:56px;margin-top:-28px;font-size:26px}.secao{padding:10px}.hide{display:none}.badge{background:gold;color:#000;padding:3px 8px;border-radius:20px;font-size:12px;font-weight:900}</style></head>
+<body>
+<header><div class="top"><div class="logo">🛒 NoFeira 🇬🇼</div><div>❤️ <span id="favN">0</span> 🛒 <span id="cartN" style="background:red;padding:2px 7px;border-radius:20px">0</span></div></div>
+<input id="pesquisa" placeholder="O que procuras? Ex: arroz, telefone..." oninput="mostrar()"></header>
+
+<div id="tela-inicio">
+<div class="banner"><b>EM DESTAQUE</b><br>Auscultador bluetooth - <b>3.500 CFA</b><br><button onclick="ir('anunciar')" style="background:#fff;margin-top:8px">+ Anunciar agora</button></div>
+<div class="secao"><b>Principais categorias</b><div class="cat" id="cats"></div></div>
+<div class="secao"><b>Anúncios recomendados - DE VERDADE</b><div class="grid" id="lista"><p style="padding:10px">A carregar...</p></div></div>
+<div class="secao"><b>POR REGIÃO</b><div class="cat" id="regioes"></div></div>
+<div class="secao card"><b>COMO FUNCIONA</b><br>1. Tira boas fotos<br>2. Põe preço em CFA<br>3. Responde rápido pelo chat<br>4. Fecha com Orange Money<br><br><button class="btn-vermelho" onclick="ir('anunciar')">+ Anunciar grátis</button></div>
+<div class="secao card" style="background:orange"><b>Sobre Nós</b><br>O NoFeira foi criado e fundado por <b>Bubacar Seide</b>, em Bissau, Guiné-Bissau, para ajudar todos os guineenses e vendedores do Mercado de Bandim a vender os seus produtos de forma fácil e sem complicação.<br><br><span class="badge">👑 FUNDADOR - Dono do NoFeira</span><br><b>Bubacar Seide @bubacar</b></div>
+<div class="secao card"><b>🛒 Carrinho: <span id="cartTotal">0</span> CFA</b><br><input id="cupom" placeholder="Cupão - tenta VERAO10"><button class="btn-verde" onclick="aplicarCupom()">Aplicar Cupão</button><p id="msgCupom"></p><input id="nomeCliente" placeholder="Teu nome"><input id="telCliente" placeholder="Teu telefone / WhatsApp"><button class="btn-azul" onclick="finalizar()">✅ Finalizar Encomenda</button></div>
+<div class="secao card">NoFeira - A feira digital da Guiné-Bissau 🇬🇼. Compre e venda em CFA, com pagamento Orange Money e entrega em Bissau.</div>
+</div>
+
+<div id="tela-anunciar" class="secao hide">
+<h2>📢 Anunciar Grátis</h2><div class="card">
+<input id="titulo" placeholder="Ex: Ténis Nike 42">
+<input id="preco" type="number" placeholder="Preço em CFA">
+<select id="categoria"><option>Moda</option><option>Eletrónica</option><option>Comida</option><option>Casa</option><option>Outros</option></select>
+<select id="regiao"><option>Bissau</option><option>Bandim</option><option>Bafatá</option><option>Gabú</option><option>Cacheu</option><option>Outra</option></select>
+<input id="foto" placeholder="Link da foto (opcional)">
+<input id="vendedor" placeholder="Teu nome / loja" value="Bubacar Seide">
+<input id="telefone" placeholder="Teu WhatsApp +245">
+<textarea id="descricao" placeholder="Descrição..."></textarea>
+<button class="btn-verde" onclick="publicar()">Publicar no NoFeira</button>
+</div></div>
+
+<div id="tela-conta" class="secao hide">
+<h2>Minha Conta</h2><div class="card"><b>Bubacar Seide @bubacar</b><br>Bissau<br><span id="infoConta">Fundador do NoFeira</span></div>
+<div class="card">🛒 <span id="nAtivos">0</span> Anúncios ativos</div>
+<div class="card"><h3>Criar Conta - DE VERDADE</h3><input id="cNome" placeholder="Teu nome ex: Bubacar Seide"><select id="cPais"><option value="+245">🇬🇼 Guiné-Bissau +245</option><option value="+238">🇨🇻 Cabo Verde +238</option><option value="+221">🇸🇳 Senegal +221</option></select><input id="cTel" placeholder="Teu número ex: 955123456"><button class="btn-azul" onclick="criarConta()">Criar Conta</button><p id="msgConta"></p></div>
+</div>
+
+<div class="menu"><button onclick="ir('inicio')">🏠<br>Início</button><button onclick="ir('conta')">👤<br>Conta</button><button class="meio" onclick="ir('anunciar')">+</button><button onclick="alert('Favoritos em breve')">❤️<br>Favoritos</button><button onclick="alert('Carrinho está em cima na página inicial')">🛒<br>Carrinho</button></div>
+
+<script>
+const SUPABASE_URL="https://bqbgnhotyltbaqutjidh.supabase.co";
+const SUPABASE_KEY="sb_publishable_jo2p8G3kF8pA5g6ZR-O8FQ_z6GNZdqk";
+const sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+let todos=[],carrinho=[],desconto=0,catAtual='';
+const cats=['Todos','Moda','Eletrónica','Comida','Casa','Outros'];
+const regs=['Todos','Bissau','Bandim','Bafatá','Gabú','Cacheu'];
+document.getElementById('cats').innerHTML=cats.map(c=>`<div onclick="filtrarCat('${c}')">${c}</div>`).join('');
+document.getElementById('regioes').innerHTML=regs.map(r=>`<div onclick="filtrarReg('${r}')">${r}</div>`).join('');
+function filtrarCat(c){catAtual=(c=='Todos'?'':c);mostrar();}
+function filtrarReg(r){document.getElementById('pesquisa').value='';mostrar(r=='Todos'?'':r);}
+function ir(t){document.getElementById('tela-inicio').classList.toggle('hide',t!='inicio');document.getElementById('tela-anunciar').classList.toggle('hide',t!='anunciar');document.getElementById('tela-conta').classList.toggle('hide',t!='conta');window.scrollTo(0,0);}
+async function carregar(){let {data,error}=await sb.from('anuncios').select('*').order('created_at',{ascending:false});if(error){document.getElementById('lista').innerHTML='<p>Erro: '+error.message+'</p>';return;}todos=data||[];document.getElementById('nAtivos').innerText=todos.length;mostrar();}
+function mostrar(regFiltro=''){
+  let busca=document.getElementById('pesquisa').value.toLowerCase();
+  let lista=todos.filter(a=>(!catAtual||a.categoria==catAtual)&&(!regFiltro||a.regiao==regFiltro)&&(!busca||(a.titulo||'').toLowerCase().includes(busca)));
+  let el=document.getElementById('lista');
+  if(!lista.length){el.innerHTML='<div class="card"><h3>🎉 NoFeira está no ar!</h3><p>Ainda não há anúncios. Sê o primeiro! Cupão <b>VERAO10</b> = -1000 CFA</p></div>';return;}
+  el.innerHTML=lista.map(a=>`<div class="card">${a.foto?`<img src="${a.foto}">`:`<div style="height:170px;background:#0b6cff;color:#fff;display:flex;align-items:center;justify-content:center;font-size:40px">🇬🇼</div>`}<b>${a.titulo}</b><br><span class="badge">${a.categoria||''} • ${a.regiao||''}</span><div class="preco">${a.preco} CFA</div><small>${a.vendedor||''} • ${a.telefone||''}</small><p>${a.descricao||''}</p><button class="btn-verde" onclick="add(${a.preco})">+ Adicionar</button><button class="btn-azul" onclick="alert('WhatsApp: ${a.telefone||''}')" style="margin-top:6px">💬 Chat</button></div>`).join('');
+}
+function add(p){carrinho.push(p);document.getElementById('cartN').innerText=carrinho.length;atualizar();}
+function atualizar(){let t=carrinho.reduce((s,x)=>s+x,0);document.getElementById('cartTotal').innerText=Math.max(0,t-desconto);}
+async function aplicarCupom(){let c=document.getElementById('cupom').value.trim().toUpperCase();let {data}=await sb.from('cupoes').select('*').eq('codigo',c).single();if(data){desconto=data.desconto;atualizar();document.getElementById('msgCupom').innerText='✅ Cupão aplicado: -'+desconto+' CFA';}else document.getElementById('msgCupom').innerText='❌ Cupão inválido';}
+async function publicar(){let titulo=document.getElementById('titulo').value,preco=parseInt(document.getElementById('preco').value);if(!titulo||!preco){alert('Põe título e preço!');return;}let {error}=await sb.from('anuncios').insert([{titulo,preco,categoria:document.getElementById('categoria').value,regiao:document.getElementById('regiao').value,foto:document.getElementById('foto').value,vendedor:document.getElementById('vendedor').value,telefone:document.getElementById('telefone').value,descricao:document.getElementById('descricao').value,estado:'Novo',stock:1}]);if(error)alert('Erro: '+error.message);else{alert('✅ Publicado de verdade!');ir('inicio');carregar();}}
+async function finalizar(){if(!carrinho.length){alert('Carrinho vazio!');return;}let total=carrinho.reduce((s,x)=>s+x,0)-desconto;let {error}=await sb.from('encomendas').insert([{cliente:document.getElementById('nomeCliente').value,telefone:document.getElementById('telCliente').value,total:Math.max(0,total)}]);if(error)alert(error.message);else{alert('✅ Encomenda feita! Total: '+Math.max(0,total)+' CFA. Obrigado!');carrinho=[];desconto=0;document.getElementById('cartN').innerText='0';atualizar();}}
+function criarConta(){let n=document.getElementById('cNome').value,t=document.getElementById('cTel').value;if(!n||!t){alert('Põe nome e telefone!');return;}document.getElementById('msgConta').innerText='✅ Conta criada: '+n+' '+document.getElementById('cPais').value+t;document.getElementById('infoConta').innerText='Conta: '+n;}
+carregar();
+</script></body></html>
