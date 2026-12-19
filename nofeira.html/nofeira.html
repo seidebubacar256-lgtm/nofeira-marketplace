@@ -67,3 +67,163 @@ async function finalizar(){if(!carrinho.length){alert('Carrinho vazio!');return;
 function criarConta(){let n=document.getElementById('cNome').value,t=document.getElementById('cTel').value;if(!n||!t){alert('Põe nome e telefone!');return;}document.getElementById('msgConta').innerText='✅ Conta criada: '+n+' '+document.getElementById('cPais').value+t;document.getElementById('infoConta').innerText='Conta: '+n;}
 carregar();
 </script></body></html>
+<!DOCTYPE html>
+<html lang="pt"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NoFeira - A feira digital da Guiné-Bissau</title>
+<style>
+*{box-sizing:border-box;font-family:Arial}body{margin:0;background:#f2f2f2;padding-bottom:90px}
+header{background:#0b6cff;color:#fff;padding:12px;position:sticky;top:0;z-index:50}
+.top{display:flex;justify-content:space-between;align-items:center}.logo{font-weight:900;font-size:22px}
+input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #ccc;border-radius:10px;font-size:16px}
+button{padding:12px;border:0;border-radius:10px;font-size:16px;cursor:pointer}
+.btn-verde{background:#16a34a;color:#fff;width:100%}.btn-vermelho{background:#e11d48;color:#fff;width:100%}.btn-azul{background:#0b6cff;color:#fff;width:100%}.btn-laranja{background:#f97316;color:#fff;width:100%}
+.banner{background:linear-gradient(90deg,#0b6cff,#f97316);color:#fff;border-radius:14px;padding:16px;margin:12px}
+.card{background:#fff;border-radius:14px;padding:10px;margin:10px;box-shadow:0 1px 4px #0002}
+.card img{width:100%;height:170px;object-fit:cover;border-radius:10px}
+.preco{color:#0b6cff;font-weight:900;font-size:20px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:2px}
+.cat{display:flex;gap:8px;overflow:auto;padding:10px}.cat div{background:#fff;padding:10px 14px;border-radius:20px;white-space:nowrap;cursor:pointer}
+.menu{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;justify-content:space-around;padding:8px;border-top:1px solid #ddd;z-index:50}
+.menu button{background:none;font-size:13px}.meio{background:#e11d48!important;color:#fff!important;border-radius:50%!important;width:58px;height:58px;margin-top:-30px;font-size:28px;box-shadow:0 4px 10px #0003}
+.secao{padding:10px}.hide{display:none}.badge{background:gold;color:#000;padding:3px 8px;border-radius:20px;font-size:12px;font-weight:900}.selo{color:#0b6cff;font-weight:900}
+.flex{display:flex;gap:8px}.pill{background:#eef;padding:6px 10px;border-radius:20px;cursor:pointer}.pill.on{background:#0b6cff;color:#fff}
+.chatbox{height:280px;overflow:auto;background:#fff;border-radius:12px;padding:10px;margin:10px}.msg{background:#dcf8c6;padding:8px;border-radius:10px;margin:6px 0}.msg.out{background:#e7f0ff}
+.notif{background:#fff3cd;border:1px solid #ffc107;padding:10px;border-radius:12px;margin:10px}
+.track{display:flex;gap:4px;flex-wrap:wrap}.track div{background:#ddd;padding:8px;border-radius:20px;font-size:12px}.track div.on{background:#16a34a;color:#fff}
+.star{font-size:28px;cursor:pointer;color:#ccc}.star.on{color:gold}
+</style></head><body>
+<header><div class="top"><div class="logo">🛒 NoFeira 🇬🇼</div><div>❤️ <span id="favN">0</span> 🛒 <span id="cartN" style="background:red;padding:2px 7px;border-radius:20px">0</span> <span onclick="mostrarNotifs()">🔔<span id="notifN">2</span></span></div></div>
+<input id="pesquisa" placeholder="O que procuras?" oninput="mostrar()"></header>
+
+<div id="notifBox" class="hide"><div class="notif">🎉 Vendeste Arroz! Prepara a entrega!</div><div class="notif">💬 Tens mensagem nova de Maria - Bissau</div></div>
+
+<!-- INICIO -->
+<div id="tela-inicio">
+<div class="banner"><b>EM DESTAQUE</b><br>Auscultador bluetooth - <b>3.500 CFA</b><br><button onclick="verProduto(0)" style="background:#fff;margin-top:8px">Ver anúncio</button> <button onclick="ir('anunciar')" style="background:#ffcc00;margin-top:8px">+ Anunciar agora</button></div>
+<div class="secao"><b>Principais categorias</b><div class="cat" id="cats"></div></div>
+<div class="secao"><b>Anúncios recomendados</b><div id="filtros" class="flex" style="padding:6px"><span class="pill on" onclick="setFiltroCond('Todos',this)">Todos</span><span class="pill" onclick="setFiltroCond('Novo',this)">Novo</span><span class="pill" onclick="setFiltroCond('Usado',this)">Usado</span><select id="fReg" onchange="mostrar()" style="width:120px"><option>Todos Regiões</option><option>Bissau</option><option>Bandim</option><option>Bafatá</option><option>Gabú</option><option>Cacheu</option></select><select id="fOrd" onchange="mostrar()" style="width:130px"><option>Mais recentes</option><option>Mais baratos</option><option>Mais caros</option></select></div>
+<div style="padding:6px">Preço Min <input id="pMin" type="number" placeholder="0" style="width:90px;display:inline"> Máx <input id="pMax" type="number" placeholder="100000" style="width:90px;display:inline"> <button onclick="mostrar()" style="width:auto">Filtrar</button> <button onclick="limparFiltros()" style="width:auto">Limpar</button></div>
+<div class="grid" id="lista"></div></div>
+<div class="secao"><b>NOVIDADES - Moda e beleza</b><div class="grid" id="listaModa"></div><button onclick="carregarMais()">Carregar mais</button></div>
+<div class="secao"><b>NOVIDADES - Eletrónicos e telemóveis</b><div class="grid" id="listaElet"></div><button onclick="carregarMais()">Carregar mais</button></div>
+<div class="secao"><b>POR REGIÃO</b><div class="cat" id="regioes"></div><div id="regInfo" class="card">Bissau - 58 anúncios • Bandim - 34 • Bafatá - 12 • Gabú - 9 • Cacheu - 8 • Oio - 7 • Biombo - 6 • Bolama - 4 • Quinara - 5</div></div>
+<div class="secao card"><b>COMO FUNCIONA</b><br>1. Tira boas fotos 📸<br>2. Põe preço em CFA 💰<br>3. Responde rápido pelo chat 💬<br>4. Fecha com Orange Money 🧡<br><br><button class="btn-vermelho" onclick="ir('anunciar')">+ Anunciar grátis</button></div>
+<div class="secao card" style="background:orange;color:#fff"><b>Sobre Nós</b><br>O NoFeira foi criado e fundado por <b>Bubacar Seide</b>, em Bissau, Guiné-Bissau, para ajudar todos os guineenses e vendedores do Mercado de Bandim a vender os seus produtos de forma fácil e sem complicação.<br><br><span class="badge">👑 FUNDADOR - Dono do NoFeira</span><br><b>Bubacar Seide @bubacar ✔️ Verificado</b><br><button onclick="ir('dono')" style="background:#000;color:#fff;margin-top:8px">👑 Painel do Dono</button></div>
+<div class="secao card">NoFeira - A feira digital da Guiné-Bissau 🇬🇼. Compre e venda em CFA, com pagamento Orange Money e entrega em Bissau.<br><a href="#" onclick="alert('Privacidade: dados encriptados, morada e nascimento escondidos')">Privacidade</a> | <a href="#" onclick="alert('Termos: PROIBIDO armas, drogas, roubados, burlas, pornografia, medicamentos falsos, animais proibidos. Anúncio apagado + conta bloqueada.')">Termos</a> | <a href="#" onclick="alert('Devoluções: 7 dias. Botão Pedir Devolução no pedido.')">Devoluções</a><br><br><button class="btn-azul" onclick="alert('Para instalar: Chrome > 3 pontinhos > Adicionar à tela inicial')">📱 BAIXAR APP - Instalar no Telemóvel</button></div>
+</div>
+
+<!-- LOJAS -->
+<div id="tela-lojas" class="secao hide"><h2>🏪 Lojas</h2><div class="card"><b>Loja Bandim - Maria ✔️</b><br>⭐⭐⭐⭐⭐ 5.0 • 120 vendas<br><button onclick="ir('inicio')">Ver produtos</button></div><div class="card"><b>Loja Bubacar - Bissau 👑</b><br>⭐⭐⭐⭐⭐ 5.0 • Dono do NoFeira<br><button onclick="ir('inicio')">Ver produtos</button></div></div>
+
+<!-- CONTA -->
+<div id="tela-conta" class="secao hide"><h2>Minha Conta</h2><div class="card"><b>Bubacar Seide @bubacar <span class="selo">✔️ Verificado</span></b><br>Bissau<br><button onclick="ir('criar')">Entrar / Criar Conta</button> <button onclick="ir('anunciar')">Publicar Anúncio</button></div><div class="card">🛒 <span id="nAtivos">0</span> Anúncios ativos | ✅ 0 Vendidos | 📦 0 Compras | ❤️ Favoritos | 💬 Mensagens</div><div class="card"><b>Meus Anúncios (0 ativos) / Compras (0)</b><br>Ainda não publicou anúncios ativos.<br><button onclick="ir('anunciar')">+ Anunciar agora</button></div><div class="card"><b>Segurança</b><br><button onclick="alert('Palavra-passe encriptada ✅')">🔒 Palavra-passe encriptada</button><br><br><button onclick="alert('Denunciar enviado ao dono')">🚩 Denunciar</button> <button onclick="alert('Utilizador bloqueado')">🚫 Bloquear</button><br><br><button onclick="if(confirm('Apagar conta e todos os dados?')){localStorage.clear();alert('Conta apagada');location.reload()}">🗑️ Apagar Conta e Apagar os meus dados</button></div></div>
+
+<!-- CRIAR CONTA -->
+<div id="tela-criar" class="secao hide"><h2>Criar Conta - DE VERDADE</h2><div class="card">
+<input id="cNome" placeholder="Teu nome ex: Bubacar Seide">
+<label>Teu número de telefone / WhatsApp</label><br>
+<select id="cPais"><option value="+245">🇬🇼 Guiné-Bissau +245</option><option value="+238">🇨🇻 Cabo Verde +238</option><option value="+221">🇸🇳 Senegal +221</option><option value="+224">🇬🇳 Guiné-Conakry +224</option><option value="+223">🇲🇱 Mali +223</option><option value="+225">🇨🇮 Costa do Marfim +225</option><option value="+233">🇬🇭 Gana +233</option><option value="+234">🇳🇬 Nigéria +234</option><option value="+220">🇬🇲 Gâmbia +220</option><option value="+222">🇲🇷 Mauritânia +222</option><option value="+231">🇱🇷 Libéria +231</option><option value="+232">🇸🇱 Serra Leoa +232</option><option value="+226">🇧🇫 Burkina Faso +226</option><option value="+227">🇳🇪 Níger +227</option><option value="+228">🇹🇬 Togo +228</option><option value="+229">🇧🇯 Benim +229</option><option value="+351">🇵🇹 Portugal +351</option><option value="+34">🇪🇸 Espanha +34</option><option value="+33">🇫🇷 França +33</option><option value="+39">🇮🇹 Itália +39</option><option value="+49">🇩🇪 Alemanha +49</option><option value="+44">🇬🇧 Reino Unido +44</option><option value="+31">🇳🇱 Holanda +31</option><option value="+32">🇧🇪 Bélgica +32</option><option value="+41">🇨🇭 Suíça +41</option><option value="+43">🇦🇹 Áustria +43</option><option value="+45">🇩🇰 Dinamarca +45</option><option value="+46">🇸🇪 Suécia +46</option><option value="+47">🇳🇴 Noruega +47</option><option value="+358">🇫🇮 Finlândia +358</option><option value="+30">🇬🇷 Grécia +30</option><option value="+90">🇹🇷 Turquia +90</option><option value="+7">🇷🇺 Rússia +7</option><option value="+380">🇺🇦 Ucrânia +380</option><option value="+48">🇵🇱 Polónia +48</option><option value="+55">🇧🇷 Brasil +55</option><option value="+1">🇺🇸 EUA / Canadá +1</option><option value="+52">🇲🇽 México +52</option><option value="+54">🇦🇷 Argentina +54</option><option value="+57">🇨🇴 Colômbia +57</option><option value="+58">🇻🇪 Venezuela +58</option><option value="+51">🇵🇪 Peru +51</option><option value="+56">🇨🇱 Chile +56</option><option value="+212">🇲🇦 Marrocos +212</option><option value="+213">🇩🇿 Argélia +213</option><option value="+216">🇹🇳 Tunísia +216</option><option value="+20">🇪🇬 Egito +20</option><option value="+27">🇿🇦 África do Sul +27</option><option value="+254">🇰🇪 Quénia +254</option><option value="+256">🇺🇬 Uganda +256</option><option value="+255">🇹🇿 Tanzânia +255</option><option value="+250">🇷🇼 Ruanda +250</option><option value="+251">🇪🇹 Etiópia +251</option><option value="+86">🇨🇳 China +86</option><option value="+81">🇯🇵 Japão +81</option><option value="+82">🇰🇷 Coreia do Sul +82</option><option value="+91">🇮🇳 Índia +91</option><option value="+92">🇵🇰 Paquistão +92</option><option value="+880">🇧🇩 Bangladesh +880</option><option value="+84">🇻🇳 Vietname +84</option><option value="+66">🇹🇭 Tailândia +66</option><option value="+62">🇮🇩 Indonésia +62</option><option value="+60">🇲🇾 Malásia +60</option><option value="+65">🇸🇬 Singapura +65</option><option value="+61">🇦🇺 Austrália +61</option><option value="+64">🇳🇿 Nova Zelândia +64</option><option value="+971">🇦🇪 Emirados +971</option><option value="+966">🇸🇦 Arábia Saudita +966</option><option value="+972">🇮🇱 Israel +972</option><option value="+98">🇮🇷 Irão +98</option><option value="+964">🇮🇶 Iraque +964</option><option value="+968">🇴🇲 Omã +968</option><option value="+974">🇶🇦 Catar +974</option><option value="+973">🇧🇭 Bahrein +973</option><option value="+965">🇰🇼 Kuwait +965</option><option value="+961">🇱🇧 Líbano +961</option><option value="+962">🇯🇴 Jordânia +962</option></select>
+<input id="cTel" placeholder="Número sem indicativo ex: 9530588">
+<input id="cPass" placeholder="Palavra-passe" type="password">
+<label>Foto de perfil</label><input type="file" accept="image/*" capture="user">
+<p><b>Conta Pessoal ou Loja?</b></p><select id="cTipo" onchange="document.getElementById('lojaBox').classList.toggle('hide',this.value!='Loja')"><option>Conta Pessoal</option><option>Loja</option></select>
+<div id="lojaBox" class="hide"><input id="cLoja" placeholder="Nome da Loja"><label>Logo da Loja</label><input type="file" accept="image/*" capture="user"></div>
+<button onclick="pegarNumero()" class="btn-azul">Confirmar Número</button><p id="resultado"></p>
+<button class="btn-verde" onclick="criarConta()">Criar Minha Conta ✅</button></div></div>
+
+<!-- ANUNCIAR -->
+<div id="tela-anunciar" class="secao hide"><h2>+ Anunciar Grátis</h2><div class="card">
+<label>Foto - Câmara ou Galeria 📸</label><input id="aFoto" type="file" accept="image/*" capture="environment">
+<input id="aTitulo" placeholder="Título Ex: Arroz 50kg">
+<input id="aPreco" placeholder="Preço CFA" type="number">
+<select id="aCat"><option>Comida</option><option>Moda</option><option>Eletrónica</option><option>Casa</option><option>Outros</option></select>
+<select id="aCond"><option>Novo</option><option>Usado</option></select>
+<textarea id="aDesc" placeholder="Descrição..."></textarea>
+<select id="aReg"><option>Bissau</option><option>Bandim</option><option>Bafatá</option><option>Gabú</option><option>Cacheu</option><option>Oio</option><option>Biombo</option><option>Bolama</option><option>Quinara</option></select>
+<input id="aStock" placeholder="Em stock ex: 19" type="number" value="19">
+<label>Tamanho</label><select id="aTam"><option>P</option><option>M</option><option>G</option><option>XL</option><option>Único</option></select>
+<label>Cor</label><select id="aCor"><option>Preto</option><option>Branco</option><option>Vermelho</option><option>Azul</option><option>Verde</option><option>Amarelo</option></select>
+<input id="aTel" placeholder="Teu WhatsApp" type="tel">
+<p><b>ENTREGA:</b></p><select id="aEnt"><option value="0">Entrega Grátis</option><option value="2000">Entrega Paga - 2.000 CFA</option></select>
+<div style="background:#ffe4e4;padding:10px;border-radius:10px"><b>⚠️ REGRAS - PROIBIDO:</b><br>Armas, drogas, roubados, burlas, pornografia, medicamentos falsos, animais proibidos. Se publicar, anúncio apagado e conta bloqueada.<br><label><input type="checkbox" id="aceito" style="width:auto"> Eu concordo com as regras</label></div>
+<div style="background:#fff3cd;padding:10px;border-radius:10px;margin-top:8px"><b>PAGAMENTO PARA PUBLICAR:</b><br>No início grátis. Depois paga <b><span id="precoPub">5.000 CFA</span></b> para o número do dono:<br><b>Orange Money: <span id="numDono">+245 955 123 456</span></b><br><button onclick="alert('Comprovativo enviado! Dono vai confirmar.')">Já paguei, enviar comprovativo 📤</button></div>
+<button class="btn-vermelho" onclick="publicar()">Publicar Anúncio 🚀</button></div></div>
+
+<!-- PRODUTO -->
+<div id="tela-produto" class="secao hide"><div id="detalhe"></div><button onclick="ir('inicio')">← Voltar</button></div>
+<!-- FAV -->
+<div id="tela-fav" class="secao hide"><h2>❤️ Favoritos</h2><div class="grid" id="listaFav"></div></div>
+<!-- MENSAGENS / CHAT -->
+<div id="tela-msg" class="secao hide"><h2>💬 Mensagens</h2><div class="card" onclick="ir('chat')">Maria - Bissau: "Ainda tens o arroz?" <b>NOVA</b></div><div class="card" onclick="ir('chat')">João - Bandim: "Vou buscar hoje"</div></div>
+<div id="tela-chat" class="secao hide"><h2>Chat com Maria</h2><div class="chatbox" id="chatBox"><div class="msg">Olá, ainda tens o arroz?</div><div class="msg out">Sim, tenho! 25.000 CFA</div></div><input id="chatIn" placeholder="Escreve..."><div class="flex"><button onclick="enviarChat()" style="flex:1">Enviar</button><label style="background:#eee;padding:12px;border-radius:10px">📸 <input type="file" accept="image/*" capture="environment" style="display:none" onchange="alert('Foto enviada no chat!')"></label><button onclick="alert('🎤 A gravar áudio... clica de novo para enviar!')">🎤</button></div></div>
+<!-- CARRINHO -->
+<div id="tela-cart" class="secao hide"><h2>🛒 Carrinho - Passo 1: Carrinho → Entrega → Pagamento → Confirmação</h2><div id="listaCart"></div><div class="card"><b>Subtotal: <span id="subCart">0</span> CFA | Total: <span id="totalCart">0</span> CFA</b><br><br>Cupão: <input id="cupao" placeholder="Ex: VERAO10"><button onclick="aplicarCupao()">Aplicar</button><p id="cupaoMsg"></p><button class="btn-verde" onclick="ir('pag')">Ir para Pagamento →</button></div></div>
+<!-- PAGAMENTO -->
+<div id="tela-pag" class="secao hide"><h2>💳 Pagamento - Passo 3</h2><div class="card" id="resumoPag"></div><div class="card"><b>Entrega:</b> <span id="entregaInfo">Entrega Grátis</span><br><b>Desconto:</b> <span id="descInfo">0 CFA</span><br><b>Total: <span id="totalPag">0</span> CFA</b></div><div class="card"><label><input type="radio" name="pag" checked style="width:auto"> 🧡 Orange Money</label><br><label><input type="radio" name="pag" style="width:auto"> 💵 Dinheiro na entrega</label><p style="color:red">⚠️ Entre na sua conta para pagar com Orange Money</p><button onclick="ir('criar')">Entrar</button><br><br><button class="btn-verde" onclick="confirmarPedido()">Confirmar Encomenda ✅</button></div></div>
+<!-- PEDIDO / SEGUIR -->
+<div id="tela-pedido" class="secao hide"><h2>📦 Seguir Encomenda</h2><div class="card"><b>Pedido #123 - Arroz 50kg</b><div class="track" id="track"><div class="on">Pagou ✅</div><div>Preparou</div><div>Saiu de Bandim</div><div>A caminho</div><div>Entregue</div></div><br><button onclick="avancarTrack()">Vendedor: Preparar / Saiu / Entregue →</button><br><br><b>🛡️ PROTEÇÃO DO DINHEIRO:</b><br>Dinheiro guardado no NoFeira até carregares "Recebi". Se não receber em 7 dias, podes pedir reembolso.<br><br><button class="btn-verde" onclick="alert('Obrigado! Dinheiro libertado para o vendedor!')">Recebi ✅</button> <button onclick="pedirDevolucao()" style="background:orange">Pedir Devolução / Reembolso</button></div><div class="card"><b>Avaliação:</b><br><span class="star" onclick="avaliar(1)">★</span><span class="star" onclick="avaliar(2)">★</span><span class="star" onclick="avaliar(3)">★</span><span class="star" onclick="avaliar(4)">★</span><span class="star" onclick="avaliar(5)">★</span><br><input placeholder="Comentário..."><input type="file" accept="image/*"><button onclick="alert('Avaliação publicada! 5 estrelas aparece primeiro!')">Publicar Avaliação</button></div></div>
+<!-- PAINEL LOJA -->
+<div id="tela-painel" class="secao hide"><h2>🏪 Painel da Loja</h2><div class="card">Vendas hoje: <b>2</b> | Ganhou este mês: <b>75.000 CFA</b><br>Produto que vende mais: <b>Arroz 50kg</b><br>Stock: 19 | Mensagens por responder: <b>2</b></div><button class="btn-laranja" onclick="ir('anunciar')">+ Novo Produto</button></div>
+<!-- PAINEL DONO -->
+<div id="tela-dono" class="secao hide"><h2>👑 Painel do Dono - Só Bubacar Seide</h2><div class="card"><b>Destaques:</b><br><input id="destaqueIn" placeholder="Texto do destaque ex: PROMOÇÃO VERAO"><button onclick="alert('Destaque adicionado!')">Adicionar Destaque</button><br><br><b>Criar Cupão:</b><br><input id="cupaoNovo" placeholder="Ex: VERAO10"><input id="cupaoDesc" placeholder="Desconto CFA ex: 1000"><button onclick="criarCupao()">Criar Cupão</button><br><br><b>Preço para publicar:</b><br><input id="precoPubIn" value="5000"><button onclick="document.getElementById('precoPub').innerText=document.getElementById('precoPubIn').value+' CFA';alert('Preço alterado!')">Alterar Preço</button><br><br><b>Número Orange Money / MTN MoMo do Dono:</b><br><input id="numDonoIn" value="+245 955 123 456"><button onclick="document.getElementById('numDono').innerText=document.getElementById('numDonoIn').value;alert('Número alterado!')">Alterar Número</button><br><br><label><input type="checkbox" checked style="width:auto"> Publicar Grátis LIGADO / DESLIGADO</label><br><br><button onclick="alert('Anúncio aprovado! Ficou ativo!')">✅ Confirmar Pagamento e Ativar Anúncio</button></div><div class="card"><b>Editar tudo do aplicativo:</b><br><textarea placeholder="O dono pode escrever aqui o que quiser adicionar..."></textarea><button onclick="alert('Adicionado pelo dono!')">Adicionar ao Site</button></div></div>
+
+<div class="menu">
+<button onclick="ir('inicio')">🏠<br>Início</button>
+<button onclick="ir('lojas')">🏪<br>Lojas</button>
+<button class="meio" onclick="ir('anunciar')">+</button>
+<button onclick="ir('msg')">💬<br>Mensagens</button>
+<button onclick="ir('conta')">👤<br>Conta</button>
+</div>
+
+<script>
+let produtos=JSON.parse(localStorage.getItem('nofeira_produtos')||'[]');
+if(produtos.length==0){produtos=[
+{titulo:"Auscultador bluetooth",preco:3500,cat:"Eletrónica",reg:"Bissau",cond:"Novo",desc:"Som forte!",tel:"955000000",stock:19,tam:"Único",cor:"Preto",foto:"https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=500",vend:"@maria",data:"6/12"},
+{titulo:"Arroz 50kg - Bandim",preco:25000,cat:"Comida",reg:"Bandim",cond:"Novo",desc:"Arroz bom de Bandim",tel:"955111111",stock:19,tam:"50kg",cor:"Branco",foto:"https://images.unsplash.com/photo-1586201375761-83865001e31c?w=500",vend:"@bubacar",data:"6/12"},
+{titulo:"Camisola Guiné-Bissau",preco:8000,cat:"Moda",reg:"Bissau",cond:"Novo",desc:"M,L,XL Original",tel:"955222222",stock:19,tam:"M",cor:"Vermelho",foto:"https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=500",vend:"@joao",data:"5/12"},
+{titulo:"Telefone Samsung",preco:45000,cat:"Eletrónica",reg:"Bissau",cond:"Usado",desc:"Bom estado",tel:"955333333",stock:5,tam:"Único",cor:"Preto",foto:"https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=500",vend:"@maria",data:"5/12"},
+{titulo:"Vestido Bonito",preco:12000,cat:"Moda",reg:"Bafatá",cond:"Novo",desc:"Moda e beleza",tel:"955444444",stock:10,tam:"M",cor:"Azul",foto:"https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=500",vend:"@fatima",data:"4/12"},
+{titulo:"Creme de Beleza",preco:5000,cat:"Moda",reg:"Gabú",cond:"Novo",desc:"Beleza",tel:"955555555",stock:19,tam:"Único",cor:"Branco",foto:"https://images.unsplash.com/photo-1556228720-195a672e8a03?w=500",vend:"@aisha",data:"4/12"}
+];localStorage.setItem('nofeira_produtos',JSON.stringify(produtos));}
+let favs=JSON.parse(localStorage.getItem('nofeira_favs')||'[]');let cart=JSON.parse(localStorage.getItem('nofeira_cart')||'[]');
+let filtroCat="Todos",filtroReg="Todos",filtroCond="Todos",desconto=0,cupons={VERAO10:1000};
+let cats=["Todos","Moda","Eletrónica","Comida","Casa","Outros"];let regs=["Todos","Bissau","Bandim","Bafatá","Gabú","Cacheu","Oio","Biombo","Bolama","Quinara"];
+function ir(t){['inicio','lojas','conta','criar','anunciar','produto','fav','msg','chat','cart','pag','pedido','painel','dono'].forEach(x=>document.getElementById('tela-'+x).classList.add('hide'));document.getElementById('tela-'+t).classList.remove('hide');if(t=='fav')mostrarFav();if(t=='cart')mostrarCart();window.scrollTo(0,0);}
+function mostrarNotifs(){document.getElementById('notifBox').classList.toggle('hide');}
+function setFiltroCond(v,el){filtroCond=v;document.querySelectorAll('.pill').forEach(p=>p.classList.remove('on'));el.classList.add('on');mostrar();}
+function limparFiltros(){filtroCat="Todos";filtroReg="Todos";filtroCond="Todos";document.getElementById('pMin').value="";document.getElementById('pMax').value="";document.getElementById('fReg').value="Todos Regiões";mostrar();}
+function carregarMais(){alert('A carregar mais anúncios...');mostrar();}
+function cardProd(p,i){return `<div class="card" onclick="verProduto(${i})"><img src="${p.foto}"><b>${p.titulo}</b><br><span>${p.reg}, Bandim • ${p.data||'6/12'} • ${p.vend||'@bubacar'}</span><br><span>${p.cond||'Novo'} • Em stock: ${p.stock||19}</span><div class="preco">${p.preco.toLocaleString()} CFA</div><button onclick="event.stopPropagation();addFav(${i})">❤️</button> <button onclick="event.stopPropagation();addCart(${i})">🛒</button></div>`;}
+function mostrar(){
+let q=(document.getElementById('pesquisa').value||'').toLowerCase();
+document.getElementById('cats').innerHTML=cats.map(c=>`<div onclick="filtroCat='${c}';mostrar()" style="${filtroCat==c?'background:#0b6cff;color:#fff':''}">${c}</div>`).join('');
+document.getElementById('regioes').innerHTML=regs.map(r=>`<div onclick="filtroReg='${r}';mostrar()">${r}</div>`).join('');
+let min=Number(document.getElementById('pMin').value||0),max=Number(document.getElementById('pMax').value||99999999),fr=document.getElementById('fReg').value,ord=document.getElementById('fOrd').value;
+let lista=produtos.map((p,i)=>({...p,idx:i})).filter(p=>{
+if(filtroCat!="Todos"&&p.cat!=filtroCat)return false;if(filtroReg!="Todos"&&p.reg!=filtroReg)return false;if(fr!="Todos Regiões"&&p.reg!=fr)return false;if(filtroCond!="Todos"&&p.cond!=filtroCond)return false;if(p.preco<min||p.preco>max)return false;if(q&&!p.titulo.toLowerCase().includes(q))return false;return true;});
+if(ord=="Mais baratos")lista.sort((a,b)=>a.preco-b.preco);if(ord=="Mais caros")lista.sort((a,b)=>b.preco-a.preco);
+document.getElementById('lista').innerHTML=lista.map(p=>cardProd(p,p.idx)).join('')||"Nenhum anúncio";
+document.getElementById('listaModa').innerHTML=produtos.map((p,i)=>({...p,idx:i})).filter(p=>p.cat=="Moda").map(p=>cardProd(p,p.idx)).join('');
+document.getElementById('listaElet').innerHTML=produtos.map((p,i)=>({...p,idx:i})).filter(p=>p.cat=="Eletrónica").map(p=>cardProd(p,p.idx)).join('');
+document.getElementById('favN').innerText=favs.length;document.getElementById('cartN').innerText=cart.length;document.getElementById('nAtivos').innerText=produtos.length;
+}
+function verProduto(i){let p=produtos[i];document.getElementById('detalhe').innerHTML=`<div class="card"><img src="${p.foto}"><h2>${p.titulo}</h2><div class="preco">${p.preco.toLocaleString()} CFA</div><p>⭐⭐⭐⭐⭐ 5.0 • Vendedor ${p.vend} <span class="selo">✔️ Verificado com Bilhete</span></p><p>Em stock: ${p.stock||19} ${p.stock==0?'<b style="color:red">Sem stock</b>':''}</p><p>${p.reg} • ${p.cat} • ${p.cond}</p><p>${p.desc}</p><label>Tamanho</label><select id="selTam"><option>P</option><option>M</option><option>G</option><option>XL</option></select><label>Cor</label><select id="selCor"><option>Preto</option><option>Branco</option><option>Vermelho</option><option>Azul</option></select><br><button class="btn-verde" onclick="window.open('https://wa.me/245${p.tel}','_blank')">💬 WhatsApp</button><br><br><button onclick="ir('chat')">💬 Conversar</button> <button class="btn-verde" onclick="addCart(${i});ir('cart')">Comprar</button><br><br><button onclick="addCart(${i})">🛒 Adicionar ao Carrinho</button><br><br><button onclick="alert('Link copiado!')">🔗 Partilhar no WhatsApp / Facebook / copiar link</button> <button onclick="addFav(${i})">❤️ Favoritos</button><br><br><button onclick="ir('pedido')">📦 Seguir Encomenda</button></div>`;ir('produto');}
+function addFav(i){if(!favs.includes(i)){favs.push(i);localStorage.setItem('nofeira_favs',JSON.stringify(favs));alert('Favoritado!')}mostrar();}
+function addCart(i){cart.push({idx:i,qtd:1});localStorage.setItem('nofeira_cart',JSON.stringify(cart));alert('Adicionado!');mostrar();}
+function mostrarFav(){document.getElementById('listaFav').innerHTML=favs.map(i=>{let p=produtos[i];return cardProd(p,i)}).join('')||"Sem favoritos";}
+function mostrarCart(){
+let sub=0;document.getElementById('listaCart').innerHTML=cart.map((c,ci)=>{let p=produtos[c.idx];sub+=p.preco*c.qtd;return `<div class="card"><b>Loja ${p.vend}</b><br><img src="${p.foto}" style="height:100px"><b>${p.titulo}</b><br>Tamanho ${p.tam} • Cor ${p.cor}<br>Em stock: ${p.stock}<div class="preco">${p.preco.toLocaleString()} CFA</div><button onclick="mudarQtd(${ci},-1)">-</button> Quantidade ${c.qtd} <button onclick="mudarQtd(${ci},1)">+</button> <button onclick="guardarDepois(${ci})">Guardar para depois</button> <button onclick="removerCart(${ci})">Remover</button></div>`}).join('')||"Carrinho vazio";
+let total=sub-desconto;document.getElementById('subCart').innerText=sub.toLocaleString();document.getElementById('totalCart').innerText=total.toLocaleString();
+document.getElementById('resumoPag').innerHTML="Subtotal: "+sub.toLocaleString()+" CFA<br>Desconto: "+desconto+" CFA<br>Total: "+total+" CFA";
+document.getElementById('totalPag').innerText=total.toLocaleString();document.getElementById('descInfo').innerText=desconto+" CFA";
+}
+function mudarQtd(ci,d){cart[ci].qtd=Math.max(1,cart[ci].qtd+d);localStorage.setItem('nofeira_cart',JSON.stringify(cart));mostrarCart();}
+function removerCart(ci){cart.splice(ci,1);localStorage.setItem('nofeira_cart',JSON.stringify(cart));mostrarCart();mostrar();}
+function guardarDepois(ci){alert('Guardado para depois!');removerCart(ci);}
+function aplicarCupao(){let v=document.getElementById('cupao').value.toUpperCase();if(cupons[v]){desconto=cupons[v];document.getElementById('cupaoMsg').innerText="Cupão aplicado! -"+desconto+" CFA ✅";}else{document.getElementById('cupaoMsg').innerText="Cupão inválido";}mostrarCart();}
+function enviarChat(){let v=document.getElementById('chatIn').value;if(!v)return;document.getElementById('chatBox').innerHTML+=`<div class="msg out">${v}</div>`;document.getElementById('chatIn').value="";setTimeout(()=>{document.getElementById('chatBox').innerHTML+=`<div class="msg">Ok, combinado! 🧡</div>`;},800);}
+function pegarNumero(){let pais=document.getElementById("cPais").value;let numero=document.getElementById("cTel").value.trim().replace(/\s/g,"");if(numero.startsWith("0"))numero=numero.substring(1);let completo=pais+numero;document.getElementById("resultado").innerText="Teu número completo é: "+completo;return completo;}
+function criarConta(){let n=document.getElementById('cNome').value,tel=document.getElementById('cTel').value;if(!n||!tel){alert('Põe nome e telefone!');return;}let num=pegarNumero();localStorage.setItem('nofeira_user',JSON.stringify({nome:n,tel:num}));alert('Conta criada! Bem-vindo '+n+' 🎉');ir('inicio');}
+function publicar(){
+if(!document.getElementById('aceito').checked){alert('Tens de concordar com as regras! Marca a caixa!');return;}
+let t=document.getElementById('aTitulo').value,pr=document.getElementById('aPreco').value;if(!t||!pr){alert('Põe título e preço!');return;}
+let novo={titulo:t,preco:Number(pr),cat:document.getElementById('aCat').value,cond:document.getElementById('a
